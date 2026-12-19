@@ -244,13 +244,7 @@ douyin-dl-extension/
 │  ├─ e2e-audio.js / e2e-audio-tracks.js / e2e-extra.js / e2e-fsa.js
 │  ├─ test-filename.js              # 文件名规则单元测试
 │  └─ p0-capture.js / p0-download.js / diag-*.js
-├─ docs/
-│  ├─ screenshot-probe.png / screenshot-done.png
-│  ├─ screenshot-video-audio-info.png / screenshot-video-audio-done.png
-│  ├─ screenshot-album.png / screenshot-album-zip.png
-│  ├─ screenshot-extract.png / screenshot-extract-done.png
-│  └─ screenshot-audio*.png
-├─ dist/douyin-dl-extension-0.3.2.zip
+├─ .gitignore                        # 忽略 tests/tmp、dist、node_modules 等本地产物
 ├─ README.md
 └─ LICENSE
 ```
