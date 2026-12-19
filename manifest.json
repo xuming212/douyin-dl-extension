@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "抖音原画下载器",
+  "version": "0.3.2",
+  "description": "免登录探测抖音视频各档真实分辨率与大小，默认下载原画；支持图集/图文原图单张与 ZIP 打包、本地 MP4 无损提取音轨，以及档位内嵌音轨参数探测与仅存音轨。",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "抖音原画下载器",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "permissions": [
+    "downloads",
+    "storage",
+    "clipboardWrite",
+    "declarativeNetRequestWithHostAccess",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.douyin.com/*",
+    "https://open.douyin.com/*",
+    "https://v.douyin.com/*",
+    "https://www.iesdouyin.com/*",
+    "https://aweme.snssdk.com/*",
+    "https://*.douyinvod.com/*",
+    "https://*.bytecdn.cn/*",
+    "https://*.ibytedtos.com/*",
+    "https://*.byteimg.com/*",
+    "https://*.douyinpic.com/*",
+    "https://*.zjcdn.com/*",
+    "https://*.amemv.com/*",
+    "https://*.snssdk.com/*",
+    "https://*.pstatp.com/*",
+    "https://*.bytedance.com/*",
+    "https://*.douyinstatic.com/*",
+    "https://*.bsgslb.cn/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://open.douyin.com/player/video*"],
+      "js": ["src/content/open-player-main.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://open.douyin.com/player/video*"],
+      "js": ["src/content/open-player-bridge.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>抖音原画下载器</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17.5v1.2A2.3 2.3 0 0 0 6.3 21h11.4a2.3 2.3 0 0 0 2.3-2.3v-1.2"/></svg>
+    </div>
+    <div class="titles">
+      <h1>抖音原画下载器</h1>
+      <p>免登录 · 视频探测真实分辨率与大小 · 图集原图单张 / ZIP 打包</p>
+    </div>
+    <div class="conn ok" id="conn"><i></i><span>扩展已连接</span></div>
+  </header>
+
+  <section class="card">
+    <h2>作品输入</h2>
+    <textarea id="input" rows="3" spellcheck="false" placeholder="粘贴抖音分享文案、v.douyin.com 短链、www.douyin.com/video/… 链接，或直接输入纯作品 ID"></textarea>
+    <div class="row between mt12">
+      <div class="row">
+        <button id="btnPaste" class="ghost" type="button">粘贴剪贴板</button>
+        <button id="btnProbe" class="primary" type="button"><span class="btn-spinner"></span><span id="probeText">解析并探测</span></button>
+      </div>
+      <span class="hint" id="probeHint">Enter 快速解析，Shift+Enter 换行</span>
+    </div>
+    <div class="row mt12 between save-row">
+      <span class="hint">文件名：作者 - 标题 - 档位（重名自动编号）</span>
+      <button id="btnOpenDownloads" class="ghost small-btn" type="button" title="打开浏览器下载目录">打开下载目录</button>
+    </div>
+    <label class="check-row" title="默认使用高速模式（内存 Blob + a[download]，速度最快）；勾选后改为流式写盘（省内存，适合超大文件，但会多一次系统保存框且受磁盘写入速度影响）">
+      <input type="checkbox" id="fsaToggle">
+      <span>流式写盘（省内存，适合超大文件；不勾选则用高速模式自动保存到默认下载目录）</span>
+    </label>
+    <div class="alert" id="alert"></div>
+  </section>
+
+  <section class="card extract-card" id="extractCard">
+    <details id="extractDetails" class="extract-details">
+      <summary>
+        <span class="extract-title">从 MP4 提取音轨</span>
+        <span class="extract-sub">本地离线 · 无损提取 M4A / MP3</span>
+      </summary>
+      <div class="extract-body">
+        <div class="drop-zone" id="extractDrop" tabindex="0" role="button" aria-label="选择或拖入 MP4 文件">
+          <input type="file" id="extractFile" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime" hidden>
+          <div class="drop-icon" aria-hidden="true">♪</div>
+          <div class="drop-text">
+            <b id="extractDropTitle">选择 MP4 / MOV 文件</b>
+            <span id="extractDropHint">或把文件拖到这里 · 全程本地处理，不联网</span>
+          </div>
+        </div>
+        <div class="extract-file" id="extractFileBox" hidden>
+          <div class="extract-file-name" id="extractFileName"></div>
+          <div class="extract-file-meta" id="extractFileMeta"></div>
+        </div>
+        <div class="extract-info" id="extractInfo" hidden>
+          <div class="extract-track-row" id="extractTrackRow" hidden>
+            <label for="extractTrack">音轨</label>
+            <select id="extractTrack"></select>
+          </div>
+          <div class="extract-grid" id="extractTrackInfo"></div>
+        </div>
+        <div class="extract-actions" id="extractActions" hidden>
+          <button id="btnExtract" class="primary" type="button">提取为 M4A（无损）</button>
+          <span class="hint" id="extractActionHint">不重新编码，保留原始音质与采样字节</span>
+        </div>
+        <div class="extract-alert" id="extractAlert"></div>
+        <div class="done" id="extractDone">
+          <div class="done-title">提取完成</div>
+          <div class="done-path" id="extractDonePath"></div>
+          <div class="done-meta" id="extractDoneMeta"></div>
+          <button id="extractOpenFolder" class="ghost small-btn" type="button">打开所在文件夹</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <div class="work-head">
+      <div style="min-width:0">
+        <div class="work-author" id="workAuthor"></div>
+        <div class="work-title" id="workTitle"></div>
+        <div class="work-meta" id="workMeta"></div>
+      </div>
+    </div>
+    <div id="albumArea" hidden>
+      <div class="album-toolbar">
+        <div class="album-info">
+          <span id="albumHint"></span>
+          <span class="hint">原图取自无水印 images.url_list；ZIP 仅存储不压缩，保留 JPEG 原始字节</span>
+        </div>
+        <button id="btnDownloadZip" class="primary" type="button">下载全部为 ZIP</button>
+      </div>
+      <div class="album-grid" id="albumGrid"></div>
+      <details id="albumErrorsBox" hidden>
+        <summary>查看未成功的探测</summary>
+        <pre id="albumErrorsList"></pre>
+      </details>
+      <div class="progress album-progress" id="albumProgress" hidden>
+        <div class="progress-head">
+          <span><b id="albumStepName">正在准备…</b></span>
+          <span id="albumPercent">0%</span>
+        </div>
+        <div class="bar active" id="albumBar"><i id="albumFill"></i></div>
+        <div class="progress-stats">
+          <span id="albumLoaded">0 B / 0 B</span>
+          <span><button id="btnCancelAlbum" class="danger small-btn" type="button">取消打包</button></span>
+        </div>
+      </div>
+      <div class="done" id="albumDone">
+        <div class="done-title">打包完成</div>
+        <div class="done-path" id="albumDonePath"></div>
+        <div class="done-meta" id="albumDoneMeta"></div>
+        <button id="albumOpenFolder" class="ghost" type="button">打开所在文件夹</button>
+      </div>
+    </div>
+    <div id="videoArea">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:34px">选择</th>
+              <th>档位</th>
+              <th>实测分辨率</th>
+              <th>实测大小</th>
+              <th>编码 / 音轨</th>
+              <th style="width:74px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="qualityBody"></tbody>
+        </table>
+      </div>
+      <div class="link-hint">直链带临时签名；在外部下载器中使用时需带 <code>Referer: https://www.douyin.com/</code>（部分 CDN 节点不校验 Referer）。</div>
+      <details id="errorsBox" hidden>
+        <summary>查看未成功的探测</summary>
+        <pre id="errorsList"></pre>
+      </details>
+      <div class="download-zone">
+        <div class="row between">
+          <div class="row">
+            <button id="btnDownload" class="primary" type="button">下载原画</button>
+            <button id="btnBestAudio" class="ghost" type="button" disabled title="正在探测各档位内嵌音轨参数…">等待音轨探测…</button>
+          </div>
+          <span class="hint" id="downloadHint">直链带临时签名，请解析后尽快下载</span>
+        </div>
+        <div class="progress" id="progressBox" hidden>
+          <div class="progress-head">
+            <span><b id="dlName"></b> · 正在下载</span>
+            <span id="dlPercent">0%</span>
+          </div>
+          <div class="bar active" id="dlBar"><i id="dlFill"></i></div>
+          <div class="progress-stats">
+            <span id="dlLoaded">0 B / 0 B</span>
+            <span id="dlSpeed">0 B/s</span>
+            <span><button id="btnCancel" class="danger" type="button">取消下载</button></span>
+          </div>
+        </div>
+        <div class="done" id="doneBox">
+          <div class="done-title">下载完成</div>
+          <div class="done-path" id="donePath"></div>
+          <div class="done-meta" id="doneMeta"></div>
+          <button id="btnOpenFolder" class="ghost" type="button">打开所在文件夹</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="homeHint">
+    <div class="hint line">
+      <b>怎么用：</b>在手机抖音里点「分享 → 复制链接」，把整段口令或链接粘到上面，点「解析并探测」。<br>
+      扩展会在后台打开抖音官方开放播放页，读出作品全部档位，并用真实文件头校验分辨率与大小；<b>原画档</b>通常远大于网页最高档。<br>
+      整个过程免登录、不经过任何第三方服务器，详情抓取完成后隐藏标签页会自动关闭。
+    </div>
+  </section>
+
+  <footer>
+    <span id="versionText">v0.1.0 · 本地扩展运行 · 免登录</span>
+    <button id="btnClose" class="link" type="button" title="关闭此窗口">关闭窗口</button>
+  </footer>
+</div>
+<script src="../lib/core.js"></script>
+<script src="../lib/audio-extract.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
